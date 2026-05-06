@@ -1,0 +1,2609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Road Settlement FYP Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@300;400;500;600;700&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg2: #111820;
+    --bg3: #161e28;
+    --surface: #1a2332;
+    --surface2: #1e2a3a;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --amber: #f5a623;
+    --amber2: #e8931a;
+    --amber3: rgba(245,166,35,0.15);
+    --amber4: rgba(245,166,35,0.08);
+    --text: #e8edf3;
+    --text2: #8fa3ba;
+    --text3: #5a7190;
+    --green: #3ddc97;
+    --green2: rgba(61,220,151,0.12);
+    --red: #f25c54;
+    --red2: rgba(242,92,84,0.12);
+    --blue: #4aa3f5;
+    --blue2: rgba(74,163,245,0.12);
+    --yellow: #ffd166;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Blueprint grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(74,163,245,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(74,163,245,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* === HEADER === */
+  header {
+    background: linear-gradient(135deg, #0a1520 0%, #0f1d2e 50%, #091624 100%);
+    border-bottom: 2px solid var(--amber);
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::after {
+    content: 'ROAD SETTLEMENT';
+    position: absolute;
+    right: -20px;
+    top: 50%;
+    transform: translateY(-50%) rotate(90deg);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 80px;
+    color: rgba(245,166,35,0.05);
+    letter-spacing: 8px;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .header-inner {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 40px;
+    padding: 28px 24px;
+  }
+
+  .header-left h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    letter-spacing: 3px;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .header-left h1 span { color: var(--amber); }
+
+  .header-left p {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    letter-spacing: 2px;
+    color: var(--text2);
+    text-transform: uppercase;
+  }
+
+  .badge-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    padding: 3px 10px;
+    border-radius: 2px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    letter-spacing: 1px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .badge-amber { background: var(--amber3); color: var(--amber); border: 1px solid rgba(245,166,35,0.3); }
+  .badge-blue { background: var(--blue2); color: var(--blue); border: 1px solid rgba(74,163,245,0.3); }
+  .badge-green { background: var(--green2); color: var(--green); border: 1px solid rgba(61,220,151,0.3); }
+
+  /* === TIMER BLOCK === */
+  .timer-block {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    padding: 20px 28px;
+    text-align: center;
+    min-width: 300px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .timer-block::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--amber), transparent);
+  }
+
+  .timer-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--text3);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .timer-digits {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    align-items: flex-end;
+    margin-bottom: 10px;
+  }
+
+  .timer-unit {
+    text-align: center;
+  }
+
+  .timer-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    line-height: 1;
+    color: var(--amber);
+    display: block;
+    letter-spacing: 2px;
+  }
+
+  .timer-uname {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--text3);
+    text-transform: uppercase;
+  }
+
+  .timer-sep {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 40px;
+    color: var(--text3);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .start-btn-wrap {
+    margin-top: 10px;
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 7px 18px;
+    border-radius: 2px;
+    border: 1px solid;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-amber { border-color: var(--amber); background: var(--amber3); color: var(--amber); }
+  .btn-amber:hover { background: var(--amber); color: #000; }
+  .btn-ghost { border-color: var(--border2); background: transparent; color: var(--text2); }
+  .btn-ghost:hover { border-color: var(--text2); color: var(--text); }
+  .btn-red { border-color: var(--red); background: var(--red2); color: var(--red); }
+  .btn-red:hover { background: var(--red); color: #fff; }
+
+  /* === METRICS BAR === */
+  .metrics-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    margin: 24px 0;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .metric {
+    background: var(--surface);
+    padding: 18px 20px;
+    position: relative;
+  }
+
+  .metric-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--text3);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .metric-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .metric-value.amber { color: var(--amber); }
+  .metric-value.green { color: var(--green); }
+  .metric-value.blue { color: var(--blue); }
+  .metric-value.red { color: var(--red); }
+
+  .metric-sub {
+    font-size: 12px;
+    color: var(--text3);
+    margin-top: 2px;
+  }
+
+  /* === PROGRESS BAR === */
+  .progress-section {
+    margin-bottom: 28px;
+  }
+
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .progress-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text2);
+  }
+
+  .progress-pct {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    color: var(--amber);
+  }
+
+  .progress-track {
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 1px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--amber2), var(--amber));
+    border-radius: 1px;
+    transition: width 0.6s ease;
+  }
+
+  .phase-markers {
+    position: relative;
+    height: 20px;
+    margin-top: 4px;
+  }
+
+  .phase-marker {
+    position: absolute;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text3);
+    transform: translateX(-50%);
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  .phase-tick {
+    width: 1px;
+    height: 6px;
+    background: var(--border2);
+    margin: 0 auto 2px;
+  }
+
+  /* === MAIN LAYOUT === */
+  .main-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 20px;
+    margin-bottom: 40px;
+  }
+
+  /* === SIDEBAR / PHASE NAV === */
+  .sidebar {
+    position: sticky;
+    top: 20px;
+    height: fit-content;
+  }
+
+  .sidebar-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--text3);
+    text-transform: uppercase;
+    padding: 0 0 10px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+
+  .phase-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-bottom: 3px;
+    border: 1px solid transparent;
+  }
+
+  .phase-nav-item:hover { background: var(--surface); border-color: var(--border); }
+  .phase-nav-item.active { background: var(--amber3); border-color: rgba(245,166,35,0.3); }
+
+  .phase-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    line-height: 1;
+    color: var(--text3);
+    min-width: 24px;
+  }
+
+  .phase-nav-item.active .phase-num { color: var(--amber); }
+
+  .phase-info { flex: 1; }
+
+  .phase-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: var(--text2);
+    margin-bottom: 2px;
+  }
+
+  .phase-nav-item.active .phase-name { color: var(--text); }
+
+  .phase-days-range {
+    font-size: 11px;
+    color: var(--text3);
+  }
+
+  .phase-mini-bar {
+    height: 3px;
+    background: var(--surface2);
+    border-radius: 1px;
+    margin-top: 4px;
+    overflow: hidden;
+  }
+
+  .phase-mini-fill {
+    height: 100%;
+    background: var(--amber);
+    border-radius: 1px;
+    transition: width 0.4s;
+  }
+
+  /* === CONTENT AREA === */
+  .content-area {}
+
+  .phase-panel {
+    display: none;
+  }
+
+  .phase-panel.active {
+    display: block;
+  }
+
+  .phase-header {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-left: 3px solid var(--amber);
+    border-radius: 3px;
+    padding: 18px 22px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .phase-big-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 60px;
+    line-height: 1;
+    color: var(--amber);
+    opacity: 0.4;
+    flex-shrink: 0;
+  }
+
+  .phase-header-info h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 2px;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .phase-header-info p {
+    font-size: 14px;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+
+  .phase-stats {
+    display: flex;
+    gap: 20px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+
+  .phase-stat {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text3);
+  }
+
+  .phase-stat span {
+    font-weight: 600;
+    color: var(--text2);
+  }
+
+  /* === DAY CARD === */
+  .days-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .day-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+
+  .day-card:hover { border-color: var(--border2); }
+  .day-card.today { border-color: var(--amber); }
+  .day-card.completed { border-color: rgba(61,220,151,0.25); }
+
+  .day-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    cursor: pointer;
+    user-select: none;
+    background: var(--surface);
+    transition: background 0.15s;
+  }
+
+  .day-header:hover { background: var(--surface2); }
+
+  .day-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    line-height: 1;
+    color: var(--text3);
+    min-width: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .day-number .day-word {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    font-weight: normal;
+  }
+
+  .day-card.today .day-number { color: var(--amber); }
+  .day-card.completed .day-number { color: var(--green); }
+
+  .day-title {
+    flex: 1;
+  }
+
+  .day-title h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: 0.5px;
+    margin-bottom: 3px;
+  }
+
+  .day-title .day-subtitle {
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  .day-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .day-progress-ring {
+    position: relative;
+    width: 40px;
+    height: 40px;
+  }
+
+  .day-progress-ring svg {
+    transform: rotate(-90deg);
+  }
+
+  .day-pct-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  .today-badge {
+    background: var(--amber3);
+    color: var(--amber);
+    border: 1px solid rgba(245,166,35,0.3);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 2px;
+  }
+
+  .chevron {
+    width: 18px;
+    height: 18px;
+    color: var(--text3);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+
+  .day-card.open .chevron { transform: rotate(180deg); }
+
+  /* === TASK LIST === */
+  .task-list {
+    border-top: 1px solid var(--border);
+    padding: 16px 18px 18px;
+    display: none;
+  }
+
+  .day-card.open .task-list { display: block; }
+
+  .task-category {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin: 14px 0 8px 0;
+    padding-bottom: 4px;
+    border-bottom: 1px dashed var(--border);
+  }
+
+  .task-category:first-child { margin-top: 0; }
+
+  .task-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.1s;
+    border-radius: 2px;
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
+  .task-item:hover { background: var(--surface2); }
+
+  .task-item:last-child { border-bottom: none; }
+
+  .task-checkbox {
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid var(--border2);
+    border-radius: 2px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    background: transparent;
+  }
+
+  .task-item.checked .task-checkbox {
+    background: var(--green);
+    border-color: var(--green);
+  }
+
+  .task-checkbox svg {
+    width: 11px;
+    height: 11px;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .task-item.checked .task-checkbox svg { opacity: 1; }
+
+  .task-text {
+    font-size: 14px;
+    color: var(--text2);
+    line-height: 1.5;
+    transition: all 0.15s;
+    flex: 1;
+  }
+
+  .task-item.checked .task-text {
+    color: var(--text3);
+    text-decoration: line-through;
+    text-decoration-color: var(--text3);
+  }
+
+  .task-priority {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 2px;
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+
+  .priority-high { background: var(--red2); color: var(--red); border: 1px solid rgba(242,92,84,0.25); }
+  .priority-med { background: var(--amber4); color: var(--amber); border: 1px solid rgba(245,166,35,0.2); }
+  .priority-low { background: var(--blue2); color: var(--blue); border: 1px solid rgba(74,163,245,0.2); }
+
+  .task-notes {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-left: 2px solid var(--amber);
+    border-radius: 2px;
+    padding: 10px 14px;
+    margin-top: 14px;
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+
+  .task-notes strong {
+    color: var(--amber);
+    font-weight: 600;
+    font-family: 'Barlow Condensed', sans-serif;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-size: 10px;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* === FOOTER === */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 20px 24px;
+    text-align: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    color: var(--text3);
+    letter-spacing: 1px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .section-separator {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 0;
+    margin-bottom: 4px;
+  }
+
+  .section-separator h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 3px;
+    color: var(--text2);
+    white-space: nowrap;
+  }
+
+  .sep-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+  /* === RESPONSIVE === */
+  @media (max-width: 900px) {
+    .main-layout { grid-template-columns: 1fr; }
+    .sidebar { position: static; }
+    .header-inner { grid-template-columns: 1fr; }
+    .timer-block { min-width: auto; }
+    .timer-num { font-size: 40px; }
+  }
+
+  /* === MODAL / CONFIRM === */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-bg.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-top: 3px solid var(--red);
+    border-radius: 4px;
+    padding: 30px;
+    max-width: 400px;
+    width: 90%;
+  }
+
+  .modal h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    letter-spacing: 2px;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+
+  .modal p {
+    font-size: 14px;
+    color: var(--text2);
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+
+  .modal-btns {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+
+  .day-date-badge {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 2px;
+  }
+
+  .floating-save {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--amber);
+    color: #000;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 12px 22px;
+    border-radius: 3px;
+    border: none;
+    cursor: pointer;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(245,166,35,0.3);
+    display: none;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.15s;
+  }
+
+  .floating-save:hover { background: var(--amber2); }
+  .floating-save.visible { display: flex; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="container">
+    <div class="header-inner">
+      <div class="header-left">
+        <h1>Road <span>Settlement</span> Tracker</h1>
+        <p>Final Year Project &nbsp;·&nbsp; Civil Engineering &nbsp;·&nbsp; 120-Day Timeline</p>
+        <div class="badge-row">
+          <span class="badge badge-amber" id="statusBadge">⬤ &nbsp;Not Started</span>
+          <span class="badge badge-blue">120 Day Program</span>
+          <span class="badge badge-green" id="overallPctBadge">0% Complete</span>
+        </div>
+      </div>
+      <div class="timer-block">
+        <div class="timer-label">Time Remaining</div>
+        <div class="timer-digits">
+          <div class="timer-unit">
+            <span class="timer-num" id="timerDays">120</span>
+            <span class="timer-uname">Days</span>
+          </div>
+          <div class="timer-sep">:</div>
+          <div class="timer-unit">
+            <span class="timer-num" id="timerHours">00</span>
+            <span class="timer-uname">Hrs</span>
+          </div>
+          <div class="timer-sep">:</div>
+          <div class="timer-unit">
+            <span class="timer-num" id="timerMins">00</span>
+            <span class="timer-uname">Min</span>
+          </div>
+          <div class="timer-sep">:</div>
+          <div class="timer-unit">
+            <span class="timer-num" id="timerSecs">00</span>
+            <span class="timer-uname">Sec</span>
+          </div>
+        </div>
+        <div style="font-size: 11px; color: var(--text3); margin-bottom: 8px;" id="timerStatus">Click START to begin your 120-day countdown</div>
+        <div class="start-btn-wrap" id="timerBtns">
+          <button class="btn btn-amber" onclick="startTimer()">▶ START PROJECT</button>
+        </div>
+        <div class="start-btn-wrap" id="timerRunningBtns" style="display:none;">
+          <button class="btn btn-ghost" onclick="showResetModal()">↺ Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN BODY -->
+<div class="container" style="padding-top: 24px;">
+
+  <!-- METRICS -->
+  <div class="metrics-bar">
+    <div class="metric">
+      <div class="metric-label">Current Day</div>
+      <div class="metric-value amber" id="metricCurrentDay">—</div>
+      <div class="metric-sub" id="metricDateStr">Not started</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Tasks Completed</div>
+      <div class="metric-value green" id="metricTasksDone">0</div>
+      <div class="metric-sub" id="metricTasksTotal">of 0 total tasks</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Active Phase</div>
+      <div class="metric-value blue" id="metricPhase">—</div>
+      <div class="metric-sub" id="metricPhaseName">Awaiting start</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Days Elapsed</div>
+      <div class="metric-value" id="metricElapsed">0</div>
+      <div class="metric-sub">of 120 days</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">On Track</div>
+      <div class="metric-value" id="metricOnTrack">—</div>
+      <div class="metric-sub" id="metricOnTrackSub">Begin project to track</div>
+    </div>
+  </div>
+
+  <!-- PROGRESS BAR -->
+  <div class="progress-section">
+    <div class="progress-header">
+      <span class="progress-title">Overall Project Progress</span>
+      <span class="progress-pct" id="mainProgressPct">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="mainProgressBar" style="width:0%"></div>
+    </div>
+    <div class="phase-markers" id="phaseMarkersRow"></div>
+  </div>
+
+  <!-- SECTION HEADING -->
+  <div class="section-separator">
+    <div class="sep-line"></div>
+    <h2>Daily Task Planner</h2>
+    <div class="sep-line"></div>
+  </div>
+
+  <!-- MAIN LAYOUT -->
+  <div class="main-layout">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-title">Project Phases</div>
+      <div id="phaseNav"></div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content-area" id="contentArea"></div>
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  Road Settlement FYP Tracker &nbsp;·&nbsp; Civil Engineering Department &nbsp;·&nbsp; 120-Day Project Timeline<br>
+  <span style="font-size:10px; color: var(--text3); margin-top:4px; display:block;">All progress is saved automatically to your browser.</span>
+</footer>
+
+<!-- RESET MODAL -->
+<div class="modal-bg" id="resetModal">
+  <div class="modal">
+    <h3>Reset Project?</h3>
+    <p>This will clear your project start date and all task completion data. This action cannot be undone.</p>
+    <div class="modal-btns">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-red" onclick="resetProject()">Reset Everything</button>
+    </div>
+  </div>
+</div>
+
+<!-- FLOATING SAVE INDICATOR (visual feedback) -->
+<button class="floating-save" id="floatingSave" onclick="saveAll()">✓ &nbsp;Saved</button>
+
+<script>
+// ============================================================
+// DATA: PROJECT PHASES & DAILY TASKS
+// ============================================================
+const PHASES = [
+  {
+    id: 1,
+    name: "Literature Review & Planning",
+    days: [1, 15],
+    color: "#f5a623",
+    description: "Foundation of the project — understand existing research on road settlement, consolidation theories, and plan your study methodology.",
+    dailyTasks: {
+      1: {
+        title: "Project Kickoff & Orientation",
+        subtitle: "Administrative setup and initial planning",
+        categories: {
+          "Administrative": [
+            { text: "Register project with supervisor and complete enrollment form", priority: "high" },
+            { text: "Obtain project brief and set up project folder structure (digital & physical)", priority: "high" },
+            { text: "Create a shared drive / repository for all files", priority: "med" },
+          ],
+          "Research Setup": [
+            { text: "Draft initial project objectives (minimum 3–5 SMART objectives)", priority: "high" },
+            { text: "Identify 5 key reference textbooks on soil mechanics and road engineering", priority: "med" },
+            { text: "Create reference management account (Zotero, Mendeley, or similar)", priority: "low" },
+          ]
+        },
+        notes: "Day 1 sets the tone for the entire project. Meet with your supervisor and ensure alignment on scope and expectations."
+      },
+      2: {
+        title: "Background Research – Soil Settlement Basics",
+        subtitle: "Foundational concepts and definitions",
+        categories: {
+          "Reading": [
+            { text: "Read and summarise Chapter on Primary Consolidation (Terzaghi's Theory)", priority: "high" },
+            { text: "Read and summarise Secondary Consolidation mechanisms", priority: "high" },
+            { text: "Note key equations: settlement formula, time factor, drainage path", priority: "med" },
+          ],
+          "Notes": [
+            { text: "Create a glossary document for key terms (e.g., void ratio, permeability, OCR)", priority: "med" },
+            { text: "Find and save 3 journal papers on road foundation settlement", priority: "low" },
+          ]
+        },
+        notes: "Focus on understanding the difference between immediate, primary consolidation, and secondary (creep) settlement."
+      },
+      3: {
+        title: "Literature Search – Road Settlement Studies",
+        subtitle: "Systematic review of existing research",
+        categories: {
+          "Database Search": [
+            { text: "Search Google Scholar, Scopus, or Web of Science using terms: 'road settlement', 'pavement settlement', 'subgrade consolidation'", priority: "high" },
+            { text: "Download and organize minimum 10 relevant journal papers (last 10 years preferred)", priority: "high" },
+          ],
+          "Review": [
+            { text: "Skim abstracts and introductions of all papers; categorize by relevance", priority: "med" },
+            { text: "Identify the 5 most relevant papers for detailed reading", priority: "med" },
+            { text: "Note research gaps from existing literature", priority: "low" },
+          ]
+        },
+        notes: "Use Boolean operators in searches: 'road settlement AND clay' or 'pavement foundation AND consolidation'. Access papers via your university library portal."
+      },
+      4: {
+        title: "Deep Reading – Settlement Mechanisms",
+        subtitle: "Critical analysis of key literature",
+        categories: {
+          "Detailed Reading": [
+            { text: "Read Paper 1 in detail — annotate key findings, methodology, and conclusions", priority: "high" },
+            { text: "Read Paper 2 in detail — compare methodology with Paper 1", priority: "high" },
+            { text: "Write 200-word summary for each paper read", priority: "med" },
+          ],
+          "Framework": [
+            { text: "Begin literature review matrix / comparison table (author, year, methodology, findings, gaps)", priority: "med" },
+          ]
+        }
+      },
+      5: {
+        title: "Literature Review – Ground Improvement Methods",
+        subtitle: "Mitigation techniques and case studies",
+        categories: {
+          "Research": [
+            { text: "Research ground improvement techniques: preloading, vertical drains, stone columns, geosynthetics", priority: "high" },
+            { text: "Find 3 case studies of road settlement remediation projects", priority: "high" },
+          ],
+          "Documentation": [
+            { text: "Add 2 more papers to the literature matrix", priority: "med" },
+            { text: "Draft outline of Literature Review chapter structure", priority: "low" },
+          ]
+        },
+        notes: "Look for case studies from countries with similar soil conditions to your study area."
+      },
+      6: {
+        title: "Site Identification & Background Study",
+        subtitle: "Preliminary site assessment",
+        categories: {
+          "Site Selection": [
+            { text: "Identify 2–3 potential study sites with visible or reported road settlement", priority: "high" },
+            { text: "Collect background information on each site (road type, age, traffic volume if available)", priority: "high" },
+            { text: "Review any published geological surveys or soil maps of the region", priority: "med" },
+          ],
+          "Documentation": [
+            { text: "Take or collect preliminary photographs of proposed sites", priority: "low" },
+          ]
+        }
+      },
+      7: {
+        title: "Methodology Design",
+        subtitle: "Research approach and methods planning",
+        categories: {
+          "Methodology": [
+            { text: "Define research methodology: experimental, observational, or numerical study (or combined)", priority: "high" },
+            { text: "Draft methodology flowchart: data collection → lab tests → analysis → results", priority: "high" },
+            { text: "Identify all equipment needed for field and laboratory testing", priority: "med" },
+          ],
+          "Planning": [
+            { text: "Confirm lab booking and supervisor approval for test programme", priority: "med" },
+          ]
+        },
+        notes: "Discuss with your supervisor whether the study is primarily experimental or analytical."
+      },
+      8: {
+        title: "Literature Review – Soft Clay & Subgrade Behaviour",
+        subtitle: "Soil type specific research",
+        categories: {
+          "Research": [
+            { text: "Read about soft clay settlement behaviour under road loading", priority: "high" },
+            { text: "Research subgrade soil classification and strength parameters (CBR, SPT, Atterberg limits)", priority: "high" },
+          ],
+          "Review": [
+            { text: "Add 3 more papers to literature matrix", priority: "med" },
+            { text: "Identify all soil parameters needed for your project analysis", priority: "med" },
+          ]
+        }
+      },
+      9: {
+        title: "Consolidation Theory & Settlement Calculation Methods",
+        subtitle: "Analytical framework review",
+        categories: {
+          "Theory": [
+            { text: "Revise Terzaghi 1D consolidation theory and governing equations", priority: "high" },
+            { text: "Study degree of consolidation (Uv) vs time factor (Tv) relationship", priority: "high" },
+            { text: "Review secondary consolidation coefficient Cα and its significance", priority: "med" },
+          ],
+          "Practice": [
+            { text: "Work through 3 settlement calculation examples manually to build confidence", priority: "med" },
+          ]
+        }
+      },
+      10: {
+        title: "Supervisor Meeting & Milestone Review",
+        subtitle: "Progress check and feedback session",
+        categories: {
+          "Meeting Prep": [
+            { text: "Prepare meeting agenda for supervisor discussion", priority: "high" },
+            { text: "Compile literature collected so far into organized format", priority: "high" },
+            { text: "Write 1-page progress summary covering: literature reviewed, site options, and proposed methodology", priority: "high" },
+          ],
+          "Post-Meeting": [
+            { text: "Record meeting minutes and action items", priority: "med" },
+            { text: "Update project plan based on supervisor feedback", priority: "med" },
+          ]
+        },
+        notes: "Present your literature matrix and proposed site to supervisor. Seek formal approval to proceed with site investigation."
+      },
+      11: {
+        title: "Literature Review Writing – Draft",
+        subtitle: "Begin writing chapter 2",
+        categories: {
+          "Writing": [
+            { text: "Write Introduction to Literature Review (300–400 words)", priority: "high" },
+            { text: "Write section on Settlement Mechanisms (400–500 words)", priority: "high" },
+          ],
+          "References": [
+            { text: "Ensure all cited papers are properly formatted in reference manager", priority: "med" },
+          ]
+        }
+      },
+      12: {
+        title: "Literature Review Writing – Continued",
+        subtitle: "Expand and develop chapter content",
+        categories: {
+          "Writing": [
+            { text: "Write section on Ground Improvement Methods (400 words)", priority: "high" },
+            { text: "Write section on Review of Previous Case Studies (400 words)", priority: "high" },
+          ],
+          "Revision": [
+            { text: "Self-review and edit Day 11 writing", priority: "med" },
+          ]
+        }
+      },
+      13: {
+        title: "Preliminary Site Visit Planning",
+        subtitle: "Safety and logistics preparation",
+        categories: {
+          "Planning": [
+            { text: "Complete site visit risk assessment form", priority: "high" },
+            { text: "Obtain supervisor and departmental sign-off for site visit", priority: "high" },
+            { text: "Plan transport, equipment checklist, and safety gear", priority: "med" },
+            { text: "Prepare data recording sheets for field observations", priority: "med" },
+          ]
+        },
+        notes: "Never visit a site without proper authorization and safety equipment. Ensure you have a field partner."
+      },
+      14: {
+        title: "Literature Review – Finalise Draft",
+        subtitle: "Complete the literature chapter",
+        categories: {
+          "Writing": [
+            { text: "Write summary and conclusion of Literature Review chapter", priority: "high" },
+            { text: "Compile full reference list and verify all citations are in-text", priority: "high" },
+          ],
+          "Review": [
+            { text: "Proofread full Literature Review chapter (check grammar, flow, logic)", priority: "med" },
+            { text: "Send Literature Review draft to supervisor for feedback", priority: "med" },
+          ]
+        }
+      },
+      15: {
+        title: "Phase 1 Wrap-Up & Phase 2 Preparation",
+        subtitle: "Review and transition",
+        categories: {
+          "Review": [
+            { text: "Complete Literature Review matrix (all papers catalogued)", priority: "high" },
+            { text: "Update project Gantt chart / timeline based on actual progress", priority: "high" },
+            { text: "Finalize site selection based on literature and supervisor guidance", priority: "high" },
+          ],
+          "Preparation": [
+            { text: "List all materials, equipment, and permissions needed for site investigation", priority: "med" },
+            { text: "Write reflection note on Phase 1 (what went well, what to improve)", priority: "low" },
+          ]
+        },
+        notes: "End of Phase 1 checkpoint. Ensure Literature Review draft is submitted to supervisor and site is approved."
+      }
+    }
+  },
+  {
+    id: 2,
+    name: "Site Investigation & Data Collection",
+    days: [16, 35],
+    color: "#4aa3f5",
+    description: "Field work and site investigation — collect soil samples, conduct field tests, observe settlement indicators, and document site conditions systematically.",
+    dailyTasks: {
+      16: { title: "First Site Visit – Reconnaissance", subtitle: "Initial field observations",
+        categories: {
+          "Field Work": [
+            { text: "Photograph all visible signs of road settlement (cracking, deformation, rutting)", priority: "high" },
+            { text: "Sketch site layout and mark key observation points / sampling locations", priority: "high" },
+            { text: "Record GPS coordinates of site boundaries and key features", priority: "med" },
+            { text: "Note traffic volume, road age, drainage conditions, and nearby structures", priority: "med" },
+          ]
+        },
+        notes: "Wear high-visibility vest, safety boots, and helmet. Keep off active traffic lanes."
+      },
+      17: { title: "Site Investigation – Trial Pits / Boreholes", subtitle: "Subsurface exploration",
+        categories: {
+          "Field Testing": [
+            { text: "Arrange and supervise excavation of trial pits at 3 locations", priority: "high" },
+            { text: "Log soil stratigraphy (depth, soil type, colour, consistency) for each pit", priority: "high" },
+            { text: "Collect disturbed and undisturbed soil samples from each layer", priority: "high" },
+            { text: "Photograph and label all samples properly (location, depth, date)", priority: "med" },
+          ]
+        }
+      },
+      18: { title: "Standard Penetration Test (SPT) / DCP", subtitle: "In-situ strength testing",
+        categories: {
+          "In-situ Testing": [
+            { text: "Conduct SPT or Dynamic Cone Penetrometer (DCP) tests at each sampling location", priority: "high" },
+            { text: "Record N-values (SPT) or penetration depth per blow (DCP) at 300mm intervals", priority: "high" },
+            { text: "Correlate SPT N-values to soil relative density / consistency", priority: "med" },
+          ]
+        }
+      },
+      19: { title: "Field Measurements – Settlement Monitoring Setup", subtitle: "Install monitoring instruments",
+        categories: {
+          "Monitoring": [
+            { text: "Install or identify existing survey benchmarks at the site", priority: "high" },
+            { text: "Set up settlement measurement points along the road cross-section", priority: "high" },
+            { text: "Take initial level readings (Day 0 readings) using leveling instrument", priority: "high" },
+            { text: "Record ambient conditions (weather, temperature, recent rainfall)", priority: "low" },
+          ]
+        },
+        notes: "Settlement monitoring requires baseline readings. Take multiple readings and average for accuracy."
+      },
+      20: { title: "Sample Transport & Preservation", subtitle: "Laboratory preparation",
+        categories: {
+          "Sample Handling": [
+            { text: "Transport all field samples to laboratory safely (avoid vibration and disturbance)", priority: "high" },
+            { text: "Register and label all samples in the lab log book", priority: "high" },
+            { text: "Store undisturbed samples correctly (upright, wax-sealed ends if applicable)", priority: "med" },
+            { text: "Plan test programme and schedule for each sample", priority: "med" },
+          ]
+        }
+      },
+      21: { title: "Natural Moisture Content & Bulk Density Tests", subtitle: "Basic soil classification tests",
+        categories: {
+          "Lab Tests": [
+            { text: "Determine natural moisture content for all samples (BS 1377 Part 2)", priority: "high" },
+            { text: "Determine bulk density and dry density of representative samples", priority: "high" },
+            { text: "Record all results systematically in test data sheets", priority: "high" },
+          ]
+        }
+      },
+      22: { title: "Atterberg Limits Testing", subtitle: "Plasticity characteristics",
+        categories: {
+          "Lab Tests": [
+            { text: "Conduct Liquid Limit (LL) test using Casagrande apparatus", priority: "high" },
+            { text: "Conduct Plastic Limit (PL) test", priority: "high" },
+            { text: "Calculate Plasticity Index (PI = LL - PL) and classify soil per Casagrande plasticity chart", priority: "med" },
+            { text: "Plot data on plasticity chart and identify soil type (CL, CH, ML, MH etc.)", priority: "med" },
+          ]
+        },
+        notes: "PI > 20 indicates high plasticity clay with high settlement potential."
+      },
+      23: { title: "Particle Size Distribution – Sieve Analysis", subtitle: "Grading curve determination",
+        categories: {
+          "Lab Tests": [
+            { text: "Conduct sieve analysis for coarse grained fractions (BS 1377 Part 2)", priority: "high" },
+            { text: "Conduct hydrometer analysis for fine grained fractions if needed", priority: "high" },
+            { text: "Plot particle size distribution (grading) curve on semi-log paper", priority: "med" },
+            { text: "Determine D10, D30, D60 values and calculate Cu and Cc coefficients", priority: "med" },
+          ]
+        }
+      },
+      24: { title: "Second Site Visit – Follow-up Measurements", subtitle: "Continued monitoring",
+        categories: {
+          "Field Work": [
+            { text: "Take second level readings at all monitoring points", priority: "high" },
+            { text: "Calculate change in level since Day 19 (interim settlement)", priority: "high" },
+            { text: "Record any new visible damage or changes on site", priority: "med" },
+            { text: "Collect additional soil samples from any layers not yet tested", priority: "low" },
+          ]
+        }
+      },
+      25: { title: "Specific Gravity & Permeability Testing", subtitle: "Fundamental soil parameters",
+        categories: {
+          "Lab Tests": [
+            { text: "Determine specific gravity (Gs) of soil solids using density bottle method", priority: "high" },
+            { text: "Conduct permeability test — constant head (coarse) or falling head (fine)", priority: "high" },
+            { text: "Record coefficient of permeability k (m/s) for each soil layer", priority: "med" },
+          ]
+        },
+        notes: "Permeability is critical for determining drainage path and rate of consolidation."
+      },
+      26: { title: "Compaction Test (Proctor Test)", subtitle: "Optimum moisture content",
+        categories: {
+          "Lab Tests": [
+            { text: "Conduct Standard Proctor compaction test (BS 1377 Part 4)", priority: "high" },
+            { text: "Plot compaction curve (dry density vs. moisture content)", priority: "high" },
+            { text: "Determine Optimum Moisture Content (OMC) and Maximum Dry Density (MDD)", priority: "high" },
+            { text: "Compare field moisture to OMC — assess if subgrade is under/over-compacted", priority: "med" },
+          ]
+        }
+      },
+      27: { title: "CBR (California Bearing Ratio) Test", subtitle: "Subgrade strength assessment",
+        categories: {
+          "Lab Tests": [
+            { text: "Conduct soaked and un-soaked CBR tests on representative subgrade samples", priority: "high" },
+            { text: "Plot CBR load-penetration curves and determine CBR value at 2.5mm and 5.0mm penetration", priority: "high" },
+            { text: "Compare CBR to pavement design requirements (CBR ≥ 5% for subgrade)", priority: "med" },
+          ]
+        }
+      },
+      28: { title: "Consolidation Test – Setup & Commencement", subtitle: "Oedometer test",
+        categories: {
+          "Lab Tests": [
+            { text: "Prepare undisturbed clay specimen for oedometer (consolidation) test", priority: "high" },
+            { text: "Set up oedometer apparatus, apply first load increment (e.g., 25 kPa)", priority: "high" },
+            { text: "Record dial gauge readings at set time intervals (0, 0.25, 0.5, 1, 2, 4, 8, 15, 30 min; 1, 2, 4, 8, 24 hr)", priority: "high" },
+          ]
+        },
+        notes: "This is one of the most critical tests. Ensure the specimen is trimmed carefully to avoid disturbance. Test takes multiple days."
+      },
+      29: { title: "Consolidation Test – Load Increments", subtitle: "Continue oedometer test",
+        categories: {
+          "Lab Tests": [
+            { text: "Apply second load increment (double previous load: 50 kPa)", priority: "high" },
+            { text: "Continue recording settlements at all time intervals", priority: "high" },
+            { text: "Begin plotting settlement-log time curve for first load increment", priority: "med" },
+          ]
+        }
+      },
+      30: { title: "Consolidation Test – Data Processing Begins", subtitle: "Analysis of oedometer results",
+        categories: {
+          "Analysis": [
+            { text: "Apply third load increment (100 kPa) to consolidation test specimen", priority: "high" },
+            { text: "Plot s-log t and s-√t curves for each load increment", priority: "high" },
+            { text: "Determine cv (coefficient of consolidation) using Casagrande or Taylor method", priority: "high" },
+            { text: "Calculate coefficient of volume compressibility (mv) and compression index (Cc)", priority: "med" },
+          ]
+        }
+      },
+      31: { title: "Additional Load Increments & Unloading", subtitle: "Complete consolidation test",
+        categories: {
+          "Lab Tests": [
+            { text: "Apply final load increment (e.g., 200 kPa) to consolidation test", priority: "high" },
+            { text: "Begin staged unloading to determine swelling/recompression parameters (Cs)", priority: "high" },
+            { text: "Continue all settlement-time readings", priority: "high" },
+          ]
+        }
+      },
+      32: { title: "Unconfined Compressive Strength (UCS) Test", subtitle: "Shear strength measurement",
+        categories: {
+          "Lab Tests": [
+            { text: "Prepare cylindrical specimens for UCS testing", priority: "high" },
+            { text: "Conduct UCS test at strain rate 1.5 mm/min and record load-displacement", priority: "high" },
+            { text: "Calculate undrained shear strength Su = qu/2 and plot Mohr circle", priority: "med" },
+          ]
+        }
+      },
+      33: { title: "Site Visit 3 – Additional Data Collection", subtitle: "Field data verification",
+        categories: {
+          "Field Work": [
+            { text: "Take third level survey readings at all monitoring points", priority: "high" },
+            { text: "Photograph any progression of settlement, cracking, or deformation", priority: "high" },
+            { text: "Verify all borehole/trial pit logs against actual site conditions", priority: "med" },
+            { text: "Interview site personnel or residents about history of settlement (if accessible)", priority: "low" },
+          ]
+        }
+      },
+      34: { title: "Data Compilation & Quality Check", subtitle: "Review all collected data",
+        categories: {
+          "Data Management": [
+            { text: "Compile all lab test results into a single master spreadsheet", priority: "high" },
+            { text: "Check for outliers and anomalous values — repeat any suspicious tests", priority: "high" },
+            { text: "Ensure all raw test data sheets are filed and backed up", priority: "med" },
+            { text: "Prepare summary table of all soil parameters (mc, LL, PL, PI, Gs, k, cv, mv, Cc, Su)", priority: "med" },
+          ]
+        }
+      },
+      35: { title: "Phase 2 Wrap-Up & Supervisor Meeting", subtitle: "Site investigation completion",
+        categories: {
+          "Meeting": [
+            { text: "Prepare Phase 2 progress report with all test results and site observations", priority: "high" },
+            { text: "Meet with supervisor to review data and agree analysis approach", priority: "high" },
+          ],
+          "Review": [
+            { text: "Write up methodology chapter section: Site Investigation (500–700 words)", priority: "med" },
+            { text: "Update Gantt chart and identify any tests still outstanding", priority: "med" },
+          ]
+        },
+        notes: "Phase 2 complete. All field and lab data should now be collected. Focus shifts to analysis."
+      }
+    }
+  },
+  {
+    id: 3,
+    name: "Analysis & Calculations",
+    days: [36, 60],
+    color: "#3ddc97",
+    description: "Perform settlement calculations, analyse collected data, compare predicted vs. measured settlement, and use numerical tools for deeper analysis.",
+    dailyTasks: {
+      36: { title: "Settlement Prediction – Immediate Settlement", subtitle: "Elastic settlement calculation",
+        categories: {
+          "Calculations": [
+            { text: "Calculate immediate (elastic) settlement using Boussinesq stress distribution", priority: "high" },
+            { text: "Apply appropriate influence factors (Is, If) for road loading geometry", priority: "high" },
+            { text: "Tabulate results for all soil layers", priority: "med" },
+          ]
+        }
+      },
+      37: { title: "Primary Consolidation Settlement Calculation", subtitle: "Terzaghi's consolidation theory",
+        categories: {
+          "Calculations": [
+            { text: "Determine pre-consolidation pressure (Pc) from e-log p curve (Casagrande method)", priority: "high" },
+            { text: "Calculate primary consolidation settlement (Sc) for normally consolidated case", priority: "high" },
+            { text: "Calculate Sc for over-consolidated case (if OCR > 1)", priority: "high" },
+            { text: "Account for all compressible layers below the road", priority: "med" },
+          ]
+        },
+        notes: "Use laboratory cv and Cc values. Check whether soil is NC or OC based on effective overburden pressure."
+      },
+      38: { title: "Rate of Consolidation – Time Settlement Analysis", subtitle: "Time-dependent behaviour",
+        categories: {
+          "Analysis": [
+            { text: "Calculate time factor Tv for 50%, 90%, and 95% degree of consolidation", priority: "high" },
+            { text: "Plot theoretical time-settlement curve using Terzaghi's Tv-Uv relationship", priority: "high" },
+            { text: "Overlay field monitoring data on the theoretical curve", priority: "high" },
+            { text: "Assess discrepancies between predicted and observed settlement rates", priority: "med" },
+          ]
+        }
+      },
+      39: { title: "Secondary Consolidation Settlement", subtitle: "Long-term creep calculation",
+        categories: {
+          "Calculations": [
+            { text: "Determine secondary compression index Cα from consolidation test data", priority: "high" },
+            { text: "Calculate secondary settlement over design life (10, 25, 50 years)", priority: "high" },
+            { text: "Assess significance of secondary settlement relative to primary", priority: "med" },
+          ]
+        }
+      },
+      40: { title: "Total Settlement Summary & Comparison", subtitle: "Combined settlement analysis",
+        categories: {
+          "Analysis": [
+            { text: "Tabulate all settlement components: immediate + primary + secondary", priority: "high" },
+            { text: "Compare total predicted settlement with field measurements", priority: "high" },
+            { text: "Calculate percentage difference (error) between predicted and observed", priority: "med" },
+            { text: "Discuss possible reasons for any discrepancy", priority: "med" },
+          ]
+        }
+      },
+      41: { title: "Stress Distribution Under Road Loading", subtitle: "Load-induced stress analysis",
+        categories: {
+          "Analysis": [
+            { text: "Determine road loading: traffic loads (wheel loads) + pavement self-weight", priority: "high" },
+            { text: "Calculate vertical stress increment (Δσv) at various depths using Boussinesq's equation", priority: "high" },
+            { text: "Plot stress distribution diagram with depth", priority: "med" },
+          ]
+        }
+      },
+      42: { title: "Numerical Analysis Setup – Software Introduction", subtitle: "Begin computational modelling",
+        categories: {
+          "Software": [
+            { text: "Install and familiarize with analysis software (PLAXIS 2D, SETTLE3, GeoSlope/W, or MATLAB)", priority: "high" },
+            { text: "Input measured soil parameters into software model", priority: "high" },
+            { text: "Set up geometry: road cross-section, soil layers, boundary conditions", priority: "high" },
+          ]
+        },
+        notes: "Use software available in your department. PLAXIS 2D is common for geotechnical FEM analysis."
+      },
+      43: { title: "Numerical Model – Calibration", subtitle: "Match model to measured data",
+        categories: {
+          "Modelling": [
+            { text: "Run initial analysis with uncalibrated parameters and record output", priority: "high" },
+            { text: "Adjust soil model parameters to match measured settlement data (calibration)", priority: "high" },
+            { text: "Perform sensitivity analysis: vary cv, Cc, and permeability ±20%", priority: "med" },
+          ]
+        }
+      },
+      44: { title: "Numerical Analysis – Parametric Study", subtitle: "Effect of parameter variation",
+        categories: {
+          "Analysis": [
+            { text: "Vary clay layer thickness and observe effect on settlement magnitude", priority: "high" },
+            { text: "Vary drainage conditions (single vs. double drainage) and compare results", priority: "high" },
+            { text: "Plot parametric study results as charts for inclusion in report", priority: "med" },
+          ]
+        }
+      },
+      45: { title: "Supervisor Meeting – Analysis Review", subtitle: "Mid-phase check-in",
+        categories: {
+          "Meeting": [
+            { text: "Prepare analysis results summary for supervisor", priority: "high" },
+            { text: "Present comparison of predicted vs. measured settlement", priority: "high" },
+            { text: "Discuss numerical model assumptions and limitations with supervisor", priority: "med" },
+            { text: "Record feedback and action items", priority: "med" },
+          ]
+        }
+      },
+      46: { title: "Critical State Soil Mechanics Analysis", subtitle: "Advanced constitutive modelling",
+        categories: {
+          "Analysis": [
+            { text: "Determine critical state parameters (λ, κ, M) if using Modified Cam Clay model", priority: "med" },
+            { text: "Plot e-ln p' curve from oedometer data", priority: "high" },
+            { text: "Calculate pre-consolidation pressure using Casagrande graphical method", priority: "high" },
+          ]
+        }
+      },
+      47: { title: "Ground Improvement Analysis – Vertical Drains", subtitle: "Remediation options study",
+        categories: {
+          "Analysis": [
+            { text: "Calculate time to 90% consolidation with and without vertical drains (Barron's theory)", priority: "high" },
+            { text: "Determine optimal drain spacing for target consolidation degree in required time", priority: "high" },
+            { text: "Compare preloading with and without vertical drains scenario", priority: "med" },
+          ]
+        }
+      },
+      48: { title: "Geosynthetic & Stone Column Analysis", subtitle: "Alternative improvement methods",
+        categories: {
+          "Analysis": [
+            { text: "Assess applicability of stone columns for settlement reduction at site", priority: "med" },
+            { text: "Calculate area replacement ratio and stress concentration factor for stone columns", priority: "med" },
+            { text: "Evaluate geosynthetic reinforcement — determine required tensile strength", priority: "low" },
+          ]
+        }
+      },
+      49: { title: "Analysis Chapter Writing – Draft", subtitle: "Document analytical work",
+        categories: {
+          "Writing": [
+            { text: "Write introduction to Analysis chapter (200 words)", priority: "high" },
+            { text: "Write section on Settlement Calculations with all equations and results (600 words)", priority: "high" },
+            { text: "Prepare all analysis charts and graphs for inclusion (clearly labelled)", priority: "med" },
+          ]
+        }
+      },
+      50: { title: "Comparison Study & Phase 3 Wrap-Up", subtitle: "Finalize analysis section",
+        categories: {
+          "Analysis": [
+            { text: "Compare your results with similar case studies from literature", priority: "high" },
+            { text: "Write limitations section for the analysis (assumptions made, accuracy of results)", priority: "high" },
+          ],
+          "Review": [
+            { text: "Review all analysis calculations for errors", priority: "med" },
+            { text: "Update project timeline and prepare for Phase 4", priority: "low" },
+          ]
+        },
+        notes: "Phase 3 milestone — all core analyses should be complete by today."
+      }
+    }
+  },
+  {
+    id: 4,
+    name: "Design & Recommendations",
+    days: [61, 80],
+    color: "#d45cff",
+    description: "Develop engineering recommendations and remediation design based on analysis findings. Propose practical solutions for managing or reducing road settlement.",
+    dailyTasks: {
+      61: { title: "Problem Definition – Settlement Severity Assessment", subtitle: "Evaluate severity of observed settlement",
+        categories: {
+          "Assessment": [
+            { text: "Classify observed settlement as tolerable or intolerable per design standards", priority: "high" },
+            { text: "Review UK/local standards for allowable road settlement (e.g., BS EN standards)", priority: "high" },
+            { text: "Prepare a tabulated risk assessment for current site conditions", priority: "med" },
+          ]
+        }
+      },
+      62: { title: "Remediation Options Identification", subtitle: "Engineering solution alternatives",
+        categories: {
+          "Design": [
+            { text: "List at least 4 remediation options relevant to site conditions", priority: "high" },
+            { text: "Evaluate feasibility of each option: technical, economic, environmental", priority: "high" },
+            { text: "Produce comparison matrix of remediation alternatives", priority: "med" },
+          ]
+        }
+      },
+      63: { title: "Preferred Solution Selection & Justification", subtitle: "Choose best option",
+        categories: {
+          "Design": [
+            { text: "Select preferred remediation solution based on evaluation matrix", priority: "high" },
+            { text: "Write justification for selection (technical + practical + economic reasons)", priority: "high" },
+            { text: "Produce schematic diagram of proposed solution", priority: "med" },
+          ]
+        }
+      },
+      64: { title: "Preloading Design", subtitle: "Detailed design if preloading is selected",
+        categories: {
+          "Design": [
+            { text: "Calculate preload magnitude required to achieve target consolidation", priority: "high" },
+            { text: "Determine preload duration for 90% consolidation", priority: "high" },
+            { text: "Design preload fill specifications (height, extent, side slopes)", priority: "med" },
+          ]
+        }
+      },
+      65: { title: "Vertical Drain Design", subtitle: "PVD/sand drain layout",
+        categories: {
+          "Design": [
+            { text: "Design vertical drain layout: type (PVD or sand drain), spacing, depth", priority: "high" },
+            { text: "Calculate drainage well resistance and smear zone effects", priority: "high" },
+            { text: "Produce plan and cross-section drawing of vertical drain installation", priority: "med" },
+          ]
+        }
+      },
+      66: { title: "Pavement Structural Assessment", subtitle: "Pavement layer analysis",
+        categories: {
+          "Design": [
+            { text: "Review current pavement structure (if known): subgrade, sub-base, base, surface", priority: "high" },
+            { text: "Apply AASHTO or Manual for Streets pavement design method to verify adequacy", priority: "high" },
+            { text: "Recommend improvements to pavement structure based on CBR results", priority: "med" },
+          ]
+        }
+      },
+      67: { title: "Drainage Improvement Design", subtitle: "Water management solutions",
+        categories: {
+          "Design": [
+            { text: "Assess current site drainage — identify if poor drainage contributes to settlement", priority: "high" },
+            { text: "Design improved drainage measures: French drains, perforated pipes, swales", priority: "high" },
+            { text: "Produce drainage layout plan", priority: "med" },
+          ]
+        }
+      },
+      68: { title: "Cost Estimation & Comparison", subtitle: "Economic analysis of solutions",
+        categories: {
+          "Economics": [
+            { text: "Estimate capital cost of preferred remediation solution (rough order of magnitude)", priority: "high" },
+            { text: "Compare costs of 2 remediation alternatives", priority: "high" },
+            { text: "Comment on whole-life costs and maintenance implications", priority: "med" },
+          ]
+        }
+      },
+      69: { title: "Environmental & Sustainability Assessment", subtitle: "Environmental impact consideration",
+        categories: {
+          "Assessment": [
+            { text: "Identify potential environmental impacts of proposed solutions", priority: "high" },
+            { text: "Propose mitigation measures for negative environmental impacts", priority: "med" },
+            { text: "Comment on sustainability — carbon footprint, material use, long-term viability", priority: "med" },
+          ]
+        }
+      },
+      70: { title: "Supervisor Meeting – Design Review", subtitle: "Design feedback session",
+        categories: {
+          "Meeting": [
+            { text: "Present design proposals and cost estimates to supervisor", priority: "high" },
+            { text: "Discuss sustainability and environmental considerations", priority: "med" },
+            { text: "Finalise which remediation approach to pursue for the report", priority: "high" },
+          ]
+        }
+      },
+      71: { title: "Settlement Monitoring Programme Design", subtitle: "Long-term monitoring plan",
+        categories: {
+          "Design": [
+            { text: "Propose post-construction settlement monitoring programme", priority: "high" },
+            { text: "Specify monitoring instruments (settlement plates, inclinometers, piezometers)", priority: "high" },
+            { text: "Define trigger levels for remedial action", priority: "med" },
+          ]
+        }
+      },
+      72: { title: "Design Drawings & Schematics", subtitle: "Technical illustration",
+        categories: {
+          "Documentation": [
+            { text: "Produce professional cross-section drawing of road + improved subgrade", priority: "high" },
+            { text: "Create plan drawing showing layout of improvement works", priority: "high" },
+            { text: "Add all dimensions, labels, and legend to drawings", priority: "med" },
+          ]
+        },
+        notes: "Drawings should be produced using AutoCAD or Civil 3D if available, otherwise hand-drawn and scanned."
+      },
+      73: { title: "Design Chapter Writing – Draft", subtitle: "Document design work",
+        categories: {
+          "Writing": [
+            { text: "Write Design Methodology section (400 words)", priority: "high" },
+            { text: "Write Proposed Remediation section with design calculations (600 words)", priority: "high" },
+            { text: "Include all design drawings and figures", priority: "med" },
+          ]
+        }
+      },
+      74: { title: "Design Chapter – Continued Writing", subtitle: "Expand design documentation",
+        categories: {
+          "Writing": [
+            { text: "Write Cost and Feasibility section (300 words)", priority: "high" },
+            { text: "Write Sustainability section (250 words)", priority: "med" },
+            { text: "Write Monitoring Programme section (250 words)", priority: "med" },
+          ]
+        }
+      },
+      75: { title: "Design Chapter Review & Supervisor Submission", subtitle: "Quality review",
+        categories: {
+          "Review": [
+            { text: "Proofread and self-review full Design chapter", priority: "high" },
+            { text: "Check all calculations in the Design chapter are shown clearly", priority: "high" },
+            { text: "Submit Design chapter draft to supervisor for feedback", priority: "high" },
+          ]
+        },
+        notes: "End of Phase 4. The design section should be technically robust and well-illustrated."
+      },
+      76: { title: "Incorporate Supervisor Feedback on Design", subtitle: "Revision and improvement",
+        categories: {
+          "Revision": [
+            { text: "Review supervisor comments on Design chapter", priority: "high" },
+            { text: "Make all required revisions to calculations and text", priority: "high" },
+            { text: "Re-draw any figures or schematics that need improvement", priority: "med" },
+          ]
+        }
+      },
+      77: { title: "Numerical Validation of Design", subtitle: "Verify design using model",
+        categories: {
+          "Modelling": [
+            { text: "Run numerical model with proposed improvement (e.g., vertical drains or preloading)", priority: "high" },
+            { text: "Compare predicted settlement with and without improvement", priority: "high" },
+            { text: "Present results as graphs/charts for report inclusion", priority: "med" },
+          ]
+        }
+      },
+      78: { title: "Confirm All Data is Collected", subtitle: "Data completeness audit",
+        categories: {
+          "Audit": [
+            { text: "Audit all data collected: field observations, lab results, field measurements, analysis outputs", priority: "high" },
+            { text: "Identify any remaining data gaps — arrange supplementary testing if needed", priority: "high" },
+            { text: "Ensure all graphs and figures are correctly formatted and sourced", priority: "med" },
+          ]
+        }
+      },
+      79: { title: "Results Summary – Prepare All Outputs", subtitle: "Consolidate project results",
+        categories: {
+          "Summary": [
+            { text: "Compile final summary table of all results (soil parameters, settlement, design outputs)", priority: "high" },
+            { text: "Prepare all charts, figures, and tables for results chapter", priority: "high" },
+            { text: "Ensure consistent formatting across all figures and tables", priority: "med" },
+          ]
+        }
+      },
+      80: { title: "Transition to Results & Discussion Writing", subtitle: "Prepare for chapter 5",
+        categories: {
+          "Planning": [
+            { text: "Outline Results & Discussion chapter structure", priority: "high" },
+            { text: "Identify key findings to highlight in Discussion", priority: "high" },
+            { text: "Review feedback from supervisor on all chapters submitted so far", priority: "med" },
+          ]
+        }
+      }
+    }
+  },
+  {
+    id: 5,
+    name: "Results, Discussion & Report",
+    days: [81, 105],
+    color: "#f25c54",
+    description: "Write up the full project report — results, discussion, conclusions, and recommendations. Edit, refine, and prepare all chapters for final submission.",
+    dailyTasks: {
+      81: { title: "Results Chapter – Begin Writing", subtitle: "Present raw and processed data",
+        categories: {
+          "Writing": [
+            { text: "Write introduction to Results chapter (200 words)", priority: "high" },
+            { text: "Present site investigation results: soil profile, stratigraphy, borehole logs", priority: "high" },
+            { text: "Present all laboratory test results with appropriate tables and figures", priority: "high" },
+          ]
+        }
+      },
+      82: { title: "Results Chapter – Settlement Results", subtitle: "Document measured and predicted settlement",
+        categories: {
+          "Writing": [
+            { text: "Write section on field monitoring results: settlement vs. time plots", priority: "high" },
+            { text: "Present settlement calculation results (tabulated and graphical)", priority: "high" },
+            { text: "Write section on numerical model output and parametric study results", priority: "med" },
+          ]
+        }
+      },
+      83: { title: "Discussion Chapter – Begin Writing", subtitle: "Interpret and explain findings",
+        categories: {
+          "Writing": [
+            { text: "Write introduction to Discussion chapter (150 words)", priority: "high" },
+            { text: "Discuss comparison between predicted and measured settlement — explain differences", priority: "high" },
+            { text: "Discuss key factors influencing settlement at the site", priority: "high" },
+          ]
+        },
+        notes: "Discussion is NOT just repeating results — it should explain WHY and WHAT IT MEANS."
+      },
+      84: { title: "Discussion – Literature Comparison", subtitle: "Contextualise within existing knowledge",
+        categories: {
+          "Writing": [
+            { text: "Compare your findings with similar case studies from literature", priority: "high" },
+            { text: "Highlight agreements and contradictions with existing research", priority: "high" },
+            { text: "Discuss whether your results support or challenge established theory", priority: "med" },
+          ]
+        }
+      },
+      85: { title: "Discussion – Design & Recommendations", subtitle: "Justify engineering conclusions",
+        categories: {
+          "Writing": [
+            { text: "Discuss the suitability and effectiveness of proposed remediation", priority: "high" },
+            { text: "Comment on limitations of the study and how they affect confidence in results", priority: "high" },
+            { text: "Make specific, evidence-based recommendations for site improvement", priority: "med" },
+          ]
+        }
+      },
+      86: { title: "Conclusions Chapter Writing", subtitle: "Summarise the project",
+        categories: {
+          "Writing": [
+            { text: "Write Conclusions chapter — one clear conclusion per objective (minimum 5 conclusions)", priority: "high" },
+            { text: "Ensure every conclusion directly addresses a stated project objective", priority: "high" },
+            { text: "Write Further Work / Recommendations for Future Research section (200 words)", priority: "med" },
+          ]
+        }
+      },
+      87: { title: "Introduction Chapter Writing", subtitle: "Frame the project",
+        categories: {
+          "Writing": [
+            { text: "Write full Introduction chapter (600–900 words): background, problem statement, objectives, scope", priority: "high" },
+            { text: "Write a clear Problem Statement explaining why road settlement is an important issue", priority: "high" },
+            { text: "State all project objectives clearly and unambiguously", priority: "high" },
+          ]
+        }
+      },
+      88: { title: "Abstract Writing", subtitle: "Summarise the whole report",
+        categories: {
+          "Writing": [
+            { text: "Write Abstract (200–300 words): background, aim, methods, key results, conclusions", priority: "high" },
+            { text: "Ensure abstract is self-contained — no references or acronyms without definition", priority: "med" },
+          ]
+        },
+        notes: "The abstract is written last but placed first. It's the most-read part of your report."
+      },
+      89: { title: "Full Report Assembly", subtitle: "Compile all chapters",
+        categories: {
+          "Assembly": [
+            { text: "Compile all chapters into a single document in correct order", priority: "high" },
+            { text: "Apply consistent formatting throughout: font, heading styles, margins, spacing", priority: "high" },
+            { text: "Number all figures, tables, and equations sequentially", priority: "med" },
+            { text: "Add page numbers, table of contents, list of figures, list of tables", priority: "med" },
+          ]
+        }
+      },
+      90: { title: "Supervisor Meeting – Full Draft Review", subtitle: "Major feedback session",
+        categories: {
+          "Meeting": [
+            { text: "Submit full draft report to supervisor at least 24–48 hours before meeting", priority: "high" },
+            { text: "Attend supervisor meeting — record all feedback and corrections needed", priority: "high" },
+            { text: "Prioritize feedback items: critical errors vs. minor improvements", priority: "med" },
+          ]
+        },
+        notes: "Day 90 is a critical milestone. The full draft should be in hand. Remaining 30 days = refining and polishing."
+      },
+      91: { title: "Major Revisions – Round 1", subtitle: "Address critical feedback",
+        categories: {
+          "Revision": [
+            { text: "Address all critical errors and structural issues flagged by supervisor", priority: "high" },
+            { text: "Revise any chapters with major issues (rewrite if necessary)", priority: "high" },
+          ]
+        }
+      },
+      92: { title: "Major Revisions – Round 2", subtitle: "Continue improvements",
+        categories: {
+          "Revision": [
+            { text: "Revise Introduction and Literature Review based on supervisor feedback", priority: "high" },
+            { text: "Check that all objectives are met in the Conclusions", priority: "high" },
+          ]
+        }
+      },
+      93: { title: "References & Citation Audit", subtitle: "Academic integrity check",
+        categories: {
+          "References": [
+            { text: "Audit every in-text citation — ensure each matches an entry in the reference list", priority: "high" },
+            { text: "Format all references consistently (Harvard, APA, or Vancouver — per department requirements)", priority: "high" },
+            { text: "Check all website references include access dates", priority: "med" },
+          ]
+        }
+      },
+      94: { title: "Appendices Preparation", subtitle: "Supporting materials",
+        categories: {
+          "Documentation": [
+            { text: "Compile all raw test data sheets as appendices", priority: "high" },
+            { text: "Include full calculation workings in Appendix", priority: "high" },
+            { text: "Include photographs of site visits and laboratory tests", priority: "med" },
+            { text: "Include borehole logs and trial pit records", priority: "med" },
+          ]
+        }
+      },
+      95: { title: "Figures, Tables & Formatting Audit", subtitle: "Visual quality review",
+        categories: {
+          "Quality": [
+            { text: "Check all figures are clear, properly labelled, and referenced in text", priority: "high" },
+            { text: "Ensure all graph axes have titles and units", priority: "high" },
+            { text: "Check that tables have headings, units, and are numbered correctly", priority: "med" },
+            { text: "Resize or improve any low-quality figures", priority: "med" },
+          ]
+        }
+      },
+      96: { title: "Grammar & Language Editing", subtitle: "Proofreading pass 1",
+        categories: {
+          "Editing": [
+            { text: "Read Introduction and Literature Review aloud — correct awkward phrasing", priority: "high" },
+            { text: "Read Methodology and Analysis chapters — check technical accuracy of language", priority: "high" },
+            { text: "Use grammar check tool (Grammarly or similar) as supplementary review", priority: "med" },
+          ]
+        }
+      },
+      97: { title: "Grammar & Language Editing – Continued", subtitle: "Proofreading pass 2",
+        categories: {
+          "Editing": [
+            { text: "Proofread Results and Discussion chapters thoroughly", priority: "high" },
+            { text: "Proofread Conclusions and Abstract", priority: "high" },
+            { text: "Check for consistent use of tense (past tense for methods and results)", priority: "med" },
+          ]
+        }
+      },
+      98: { title: "Peer Review – Exchange with Fellow Student", subtitle: "External feedback",
+        categories: {
+          "Review": [
+            { text: "Ask a fellow final-year student or colleague to read and give feedback", priority: "high" },
+            { text: "Review their report in return (peer review improves your own critical thinking)", priority: "med" },
+            { text: "Incorporate useful peer feedback into your report", priority: "med" },
+          ]
+        }
+      },
+      99: { title: "Final Supervisor Sign-Off", subtitle: "Last supervisor review",
+        categories: {
+          "Meeting": [
+            { text: "Submit near-final draft to supervisor for final sign-off", priority: "high" },
+            { text: "Clarify any last remaining questions with supervisor", priority: "high" },
+          ]
+        }
+      },
+      100: { title: "Incorporate Final Supervisor Feedback", subtitle: "Last round of revisions",
+        categories: {
+          "Revision": [
+            { text: "Make all final corrections indicated by supervisor", priority: "high" },
+            { text: "Final cross-check: all figures, tables, equations, and references numbered correctly", priority: "high" },
+          ]
+        },
+        notes: "Day 100 milestone — 20 days left. Report should be 90%+ complete."
+      },
+      101: { title: "Final Formatting & Layout", subtitle: "Publication-quality presentation",
+        categories: {
+          "Formatting": [
+            { text: "Apply university formatting guidelines: margins, font size, line spacing, word count", priority: "high" },
+            { text: "Check title page, declaration, acknowledgements, and table of contents", priority: "high" },
+            { text: "Ensure page numbers are correct on all pages", priority: "med" },
+          ]
+        }
+      },
+      102: { title: "Word Count & Submission Checklist", subtitle: "Compliance check",
+        categories: {
+          "Checklist": [
+            { text: "Verify word count is within allowed range (typically 10,000–15,000 for FYP)", priority: "high" },
+            { text: "Complete submission checklist provided by department", priority: "high" },
+            { text: "Prepare digital submission: PDF export, check all hyperlinks and figures render correctly", priority: "med" },
+          ]
+        }
+      },
+      103: { title: "Print & Binding", subtitle: "Physical submission preparation",
+        categories: {
+          "Submission": [
+            { text: "Print final report copy (check print quality of all figures)", priority: "high" },
+            { text: "Bind report as per department requirements (spiral, soft, or hard bound)", priority: "high" },
+            { text: "Prepare digital copy: PDF and Word format on USB and/or upload to department portal", priority: "high" },
+          ]
+        }
+      },
+      104: { title: "Report Submission", subtitle: "Formal submission day",
+        categories: {
+          "Submission": [
+            { text: "Submit physical copy to department office (get receipt/confirmation)", priority: "high" },
+            { text: "Submit digital copy via university portal before deadline", priority: "high" },
+            { text: "Keep all backup copies (cloud + USB)", priority: "med" },
+          ]
+        },
+        notes: "SUBMIT BEFORE THE DEADLINE. Build in a buffer — technical issues happen."
+      },
+      105: { title: "Post-Submission Review & Presentation Prep Begins", subtitle: "Transition to viva/presentation",
+        categories: {
+          "Preparation": [
+            { text: "Take a brief rest — acknowledge completing the report is a major achievement", priority: "low" },
+            { text: "Begin reviewing report content for oral presentation / viva preparation", priority: "high" },
+            { text: "Note 5–10 key findings you will highlight in the presentation", priority: "high" },
+          ]
+        }
+      }
+    }
+  },
+  {
+    id: 6,
+    name: "Presentation & Final Submission",
+    days: [106, 120],
+    color: "#ffd166",
+    description: "Prepare and deliver the final oral presentation/viva. Practise delivery, produce slides, and ensure all submission requirements are met.",
+    dailyTasks: {
+      106: { title: "Presentation Planning", subtitle: "Structure and outline",
+        categories: {
+          "Preparation": [
+            { text: "Outline presentation structure: Introduction → Methodology → Results → Conclusions (15–20 min)", priority: "high" },
+            { text: "Identify top 6–8 key slides to include", priority: "high" },
+            { text: "Gather all key figures, charts, and photos for slides", priority: "med" },
+          ]
+        }
+      },
+      107: { title: "Slide Deck Production – Part 1", subtitle: "Build presentation slides",
+        categories: {
+          "Slides": [
+            { text: "Create title slide, table of contents, and introduction slides", priority: "high" },
+            { text: "Create site description and investigation slides", priority: "high" },
+            { text: "Ensure consistent, professional slide template throughout", priority: "med" },
+          ]
+        }
+      },
+      108: { title: "Slide Deck Production – Part 2", subtitle: "Core technical slides",
+        categories: {
+          "Slides": [
+            { text: "Create analysis and settlement results slides with clear graphs", priority: "high" },
+            { text: "Create design and recommendations slides", priority: "high" },
+            { text: "Add conclusions and 'thank you' slides", priority: "med" },
+          ]
+        }
+      },
+      109: { title: "Slide Review & Refinement", subtitle: "Quality and clarity check",
+        categories: {
+          "Review": [
+            { text: "Review all slides for text density — each slide should have minimal text, max 5 bullet points", priority: "high" },
+            { text: "Check all graphs are legible on screen (font size ≥ 18pt)", priority: "high" },
+            { text: "Have a peer review slides for clarity and logic", priority: "med" },
+          ]
+        }
+      },
+      110: { title: "First Practice Presentation", subtitle: "Timed run-through",
+        categories: {
+          "Practice": [
+            { text: "Deliver presentation to yourself in full — time yourself strictly", priority: "high" },
+            { text: "Record the practice (video/audio) for self-review", priority: "med" },
+            { text: "Note sections where explanation was unclear or timing was off", priority: "med" },
+          ]
+        },
+        notes: "Most students talk too fast when nervous. Practice pausing after each slide."
+      },
+      111: { title: "Anticipated Questions Preparation", subtitle: "Q&A readiness",
+        categories: {
+          "Preparation": [
+            { text: "Compile list of 15–20 likely questions examiners may ask", priority: "high" },
+            { text: "Write concise answers to each question", priority: "high" },
+            { text: "Prepare 1–2 backup slides for potential difficult questions", priority: "med" },
+          ]
+        }
+      },
+      112: { title: "Practice with Audience", subtitle: "Simulated viva",
+        categories: {
+          "Practice": [
+            { text: "Present to supervisor or fellow students — ask for honest feedback", priority: "high" },
+            { text: "Practice answering challenging questions under pressure", priority: "high" },
+            { text: "Refine slides and script based on feedback", priority: "med" },
+          ]
+        }
+      },
+      113: { title: "Final Slide Refinement", subtitle: "Last improvements",
+        categories: {
+          "Finalize": [
+            { text: "Incorporate all feedback from practice presentation", priority: "high" },
+            { text: "Finalize all slides — no major changes from this point", priority: "high" },
+            { text: "Export presentation in PDF format as backup", priority: "med" },
+          ]
+        }
+      },
+      114: { title: "Venue Familiarisation & Technical Setup", subtitle: "Logistics preparation",
+        categories: {
+          "Logistics": [
+            { text: "Visit presentation venue beforehand — check projector, room layout", priority: "high" },
+            { text: "Test presentation on venue equipment (different projectors render fonts differently)", priority: "high" },
+            { text: "Prepare all materials: laptop, USB, clicker, and printed notes if needed", priority: "med" },
+          ]
+        }
+      },
+      115: { title: "Second Full Practice Run", subtitle: "Final rehearsal",
+        categories: {
+          "Practice": [
+            { text: "Deliver full presentation again — time to within 30 seconds of target", priority: "high" },
+            { text: "Practice opening statement and closing statement out loud", priority: "high" },
+            { text: "Practise transitions between slides and sections", priority: "med" },
+          ]
+        }
+      },
+      116: { title: "Day Before Presentation – Final Preparation", subtitle: "Pre-presentation day",
+        categories: {
+          "Preparation": [
+            { text: "Final light revision of key facts, figures, and technical terms", priority: "high" },
+            { text: "Lay out all materials and clothing the night before", priority: "med" },
+            { text: "Get adequate rest — avoid late-night cramming", priority: "high" },
+          ]
+        },
+        notes: "You have done the hard work. Tonight is about rest and calm confidence, not learning new material."
+      },
+      117: { title: "Project Presentation Day", subtitle: "Deliver your presentation",
+        categories: {
+          "Presentation": [
+            { text: "Arrive at venue 30 minutes early — set up and test equipment", priority: "high" },
+            { text: "Deliver presentation professionally within allocated time", priority: "high" },
+            { text: "Answer Q&A confidently, drawing on your deep knowledge of the project", priority: "high" },
+          ]
+        },
+        notes: "You are the expert in your own project. Be confident, speak clearly, and engage with the panel."
+      },
+      118: { title: "Post-Presentation Reflection", subtitle: "Self-assessment",
+        categories: {
+          "Reflection": [
+            { text: "Write self-reflection on presentation performance (200 words)", priority: "med" },
+            { text: "Note questions you were unable to answer fully — research and document answers", priority: "med" },
+            { text: "Record any lessons learned for future professional presentations", priority: "low" },
+          ]
+        }
+      },
+      119: { title: "Final Documentation & Handover", subtitle: "Project close-out",
+        categories: {
+          "Close-Out": [
+            { text: "Ensure all final submissions are confirmed received by department", priority: "high" },
+            { text: "Organize and archive all project files (digital and physical) systematically", priority: "med" },
+            { text: "Return any borrowed laboratory equipment or university resources", priority: "med" },
+            { text: "Write thank-you note to supervisor and any external collaborators", priority: "low" },
+          ]
+        }
+      },
+      120: { title: "Project Completion — Final Day", subtitle: "You made it!",
+        categories: {
+          "Completion": [
+            { text: "Confirm all submission receipts and grading timelines with department", priority: "high" },
+            { text: "Archive complete project backup (cloud + physical drive)", priority: "med" },
+            { text: "Celebrate completing your Final Year Project!", priority: "high" },
+            { text: "Update CV with project title, skills, and technologies used", priority: "low" },
+          ]
+        },
+        notes: "120 days complete. You have designed, executed, and documented a full civil engineering research project. Well done."
+      }
+    }
+  }
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let startDate = null;
+let checkedTasks = {};
+let openDays = new Set();
+let activePhase = 1;
+let timerInterval = null;
+
+function saveAll() {
+  localStorage.setItem('rs_startDate', startDate ? startDate.toISOString() : '');
+  localStorage.setItem('rs_checked', JSON.stringify(checkedTasks));
+  const saveBtn = document.getElementById('floatingSave');
+  saveBtn.textContent = '✓  Saved';
+  saveBtn.classList.add('visible');
+  setTimeout(() => saveBtn.classList.remove('visible'), 2000);
+}
+
+function loadAll() {
+  const sd = localStorage.getItem('rs_startDate');
+  if (sd) startDate = new Date(sd);
+  const ch = localStorage.getItem('rs_checked');
+  if (ch) checkedTasks = JSON.parse(ch);
+}
+
+// ============================================================
+// TIMER
+// ============================================================
+function startTimer() {
+  if (!startDate) {
+    startDate = new Date();
+    startDate.setHours(0,0,0,0);
+    saveAll();
+  }
+  document.getElementById('timerBtns').style.display = 'none';
+  document.getElementById('timerRunningBtns').style.display = 'flex';
+  document.getElementById('statusBadge').textContent = '⬤  Active';
+  runTimer();
+}
+
+function runTimer() {
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(updateTimer, 1000);
+  updateTimer();
+}
+
+function updateTimer() {
+  if (!startDate) return;
+  const endDate = new Date(startDate);
+  endDate.setDate(endDate.getDate() + 120);
+  const now = new Date();
+  const diff = endDate - now;
+
+  if (diff <= 0) {
+    document.getElementById('timerDays').textContent = '000';
+    document.getElementById('timerHours').textContent = '00';
+    document.getElementById('timerMins').textContent = '00';
+    document.getElementById('timerSecs').textContent = '00';
+    document.getElementById('timerStatus').textContent = 'Project period has ended.';
+    clearInterval(timerInterval);
+    return;
+  }
+
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+  const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+  const secs = Math.floor((diff % (1000 * 60)) / 1000);
+
+  document.getElementById('timerDays').textContent = String(days).padStart(3, '0');
+  document.getElementById('timerHours').textContent = String(hours).padStart(2, '0');
+  document.getElementById('timerMins').textContent = String(mins).padStart(2, '0');
+  document.getElementById('timerSecs').textContent = String(secs).padStart(2, '0');
+
+  const elapsed = 120 - days;
+  document.getElementById('timerStatus').textContent = `Day ${Math.min(elapsed + 1, 120)} of 120  ·  Started ${startDate.toDateString()}`;
+}
+
+function showResetModal() {
+  document.getElementById('resetModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('resetModal').classList.remove('open');
+}
+
+function resetProject() {
+  clearInterval(timerInterval);
+  startDate = null;
+  checkedTasks = {};
+  localStorage.removeItem('rs_startDate');
+  localStorage.removeItem('rs_checked');
+  closeModal();
+  location.reload();
+}
+
+// ============================================================
+// CURRENT DAY LOGIC
+// ============================================================
+function getCurrentDay() {
+  if (!startDate) return null;
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  const diff = Math.floor((today - startDate) / (1000 * 60 * 60 * 24));
+  return Math.min(Math.max(diff + 1, 1), 120);
+}
+
+function getDateForDay(d) {
+  if (!startDate) return null;
+  const date = new Date(startDate);
+  date.setDate(date.getDate() + d - 1);
+  return date;
+}
+
+// ============================================================
+// METRICS UPDATE
+// ============================================================
+function updateMetrics() {
+  // Count all tasks
+  let totalTasks = 0, doneTasks = 0;
+  PHASES.forEach(phase => {
+    Object.keys(phase.dailyTasks).forEach(dayNum => {
+      const day = phase.dailyTasks[dayNum];
+      Object.keys(day.categories || {}).forEach(cat => {
+        day.categories[cat].forEach((task, ti) => {
+          totalTasks++;
+          const key = `${dayNum}_${cat}_${ti}`;
+          if (checkedTasks[key]) doneTasks++;
+        });
+      });
+    });
+  });
+
+  const pct = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
+  const currentDay = getCurrentDay();
+  const elapsed = startDate ? Math.min(currentDay, 120) : 0;
+
+  document.getElementById('metricTasksDone').textContent = doneTasks;
+  document.getElementById('metricTasksTotal').textContent = `of ${totalTasks} total tasks`;
+  document.getElementById('mainProgressBar').style.width = pct + '%';
+  document.getElementById('mainProgressPct').textContent = pct + '%';
+  document.getElementById('overallPctBadge').textContent = pct + '% Complete';
+  document.getElementById('metricElapsed').textContent = elapsed;
+
+  if (currentDay) {
+    document.getElementById('metricCurrentDay').textContent = currentDay;
+    const d = getDateForDay(currentDay);
+    document.getElementById('metricDateStr').textContent = d ? d.toDateString() : '';
+  }
+
+  // Active phase
+  const phase = PHASES.find(p => currentDay >= p.days[0] && currentDay <= p.days[1]);
+  if (phase) {
+    document.getElementById('metricPhase').textContent = phase.id;
+    document.getElementById('metricPhaseName').textContent = phase.name.split(' ')[0] + '...';
+  }
+
+  // On track
+  const expectedDone = totalTasks > 0 ? Math.round((elapsed / 120) * totalTasks) : 0;
+  if (elapsed > 0) {
+    if (doneTasks >= expectedDone) {
+      document.getElementById('metricOnTrack').textContent = 'YES';
+      document.getElementById('metricOnTrack').className = 'metric-value green';
+      document.getElementById('metricOnTrackSub').textContent = `${doneTasks - expectedDone} tasks ahead`;
+    } else {
+      document.getElementById('metricOnTrack').textContent = 'BEHIND';
+      document.getElementById('metricOnTrack').className = 'metric-value red';
+      document.getElementById('metricOnTrackSub').textContent = `${expectedDone - doneTasks} tasks behind`;
+    }
+  }
+
+  // Phase nav mini bars
+  PHASES.forEach(phase => {
+    let phaseTasks = 0, phaseDone = 0;
+    Object.keys(phase.dailyTasks).forEach(dayNum => {
+      const day = phase.dailyTasks[dayNum];
+      Object.keys(day.categories || {}).forEach(cat => {
+        day.categories[cat].forEach((task, ti) => {
+          phaseTasks++;
+          const key = `${dayNum}_${cat}_${ti}`;
+          if (checkedTasks[key]) phaseDone++;
+        });
+      });
+    });
+    const phasePct = phaseTasks > 0 ? Math.round((phaseDone / phaseTasks) * 100) : 0;
+    const fillEl = document.getElementById(`phase-fill-${phase.id}`);
+    if (fillEl) fillEl.style.width = phasePct + '%';
+  });
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+function renderPhaseMarkers() {
+  const container = document.getElementById('phaseMarkersRow');
+  PHASES.forEach(phase => {
+    const pct = (phase.days[0] - 1) / 120 * 100;
+    const el = document.createElement('div');
+    el.className = 'phase-marker';
+    el.style.left = pct + '%';
+    el.innerHTML = `<div class="phase-tick"></div>P${phase.id}`;
+    container.appendChild(el);
+  });
+}
+
+function renderPhaseNav() {
+  const nav = document.getElementById('phaseNav');
+  PHASES.forEach(phase => {
+    const item = document.createElement('div');
+    item.className = 'phase-nav-item' + (phase.id === activePhase ? ' active' : '');
+    item.id = `phase-nav-${phase.id}`;
+    item.onclick = () => switchPhase(phase.id);
+    item.innerHTML = `
+      <div class="phase-num">${phase.id}</div>
+      <div class="phase-info">
+        <div class="phase-name">${phase.name}</div>
+        <div class="phase-days-range">Days ${phase.days[0]}–${phase.days[1]}</div>
+        <div class="phase-mini-bar"><div class="phase-mini-fill" id="phase-fill-${phase.id}" style="width:0%"></div></div>
+      </div>
+    `;
+    nav.appendChild(item);
+  });
+}
+
+function switchPhase(id) {
+  activePhase = id;
+  document.querySelectorAll('.phase-nav-item').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.phase-panel').forEach(el => el.classList.remove('active'));
+  const navEl = document.getElementById(`phase-nav-${id}`);
+  if (navEl) navEl.classList.add('active');
+  const panelEl = document.getElementById(`phase-panel-${id}`);
+  if (panelEl) panelEl.classList.add('active');
+}
+
+function renderContent() {
+  const area = document.getElementById('contentArea');
+  const currentDay = getCurrentDay();
+
+  PHASES.forEach(phase => {
+    const panel = document.createElement('div');
+    panel.className = 'phase-panel' + (phase.id === activePhase ? ' active' : '');
+    panel.id = `phase-panel-${phase.id}`;
+
+    panel.innerHTML = `
+      <div class="phase-header">
+        <div class="phase-big-num">${phase.id}</div>
+        <div class="phase-header-info">
+          <h2>${phase.name.toUpperCase()}</h2>
+          <p>${phase.description}</p>
+          <div class="phase-stats">
+            <div class="phase-stat">📅 <span>Days ${phase.days[0]}–${phase.days[1]}</span></div>
+            <div class="phase-stat">📋 <span>${phase.days[1] - phase.days[0] + 1} days</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="days-grid" id="days-grid-${phase.id}"></div>
+    `;
+    area.appendChild(panel);
+
+    const grid = panel.querySelector(`#days-grid-${phase.id}`);
+    const daysInPhase = Object.keys(phase.dailyTasks).map(Number).sort((a,b)=>a-b);
+
+    daysInPhase.forEach(dayNum => {
+      const dayData = phase.dailyTasks[dayNum];
+      const isToday = currentDay === dayNum;
+      const dayDate = getDateForDay(dayNum);
+
+      // Count tasks for this day
+      let dayTotal = 0, dayDone = 0;
+      Object.keys(dayData.categories || {}).forEach(cat => {
+        dayData.categories[cat].forEach((task, ti) => {
+          dayTotal++;
+          if (checkedTasks[`${dayNum}_${cat}_${ti}`]) dayDone++;
+        });
+      });
+      const dayPct = dayTotal > 0 ? Math.round((dayDone / dayTotal) * 100) : 0;
+      const isCompleted = dayDone === dayTotal && dayTotal > 0;
+      const isOpen = openDays.has(dayNum) || isToday;
+
+      const card = document.createElement('div');
+      card.className = `day-card${isToday ? ' today' : ''}${isCompleted ? ' completed' : ''}${isOpen ? ' open' : ''}`;
+      card.id = `day-card-${dayNum}`;
+
+      const circumference = 2 * Math.PI * 16;
+      const dashOffset = circumference - (dayPct / 100) * circumference;
+      const ringColor = isCompleted ? '#3ddc97' : isToday ? '#f5a623' : '#4aa3f5';
+
+      card.innerHTML = `
+        <div class="day-header" onclick="toggleDay(${dayNum})">
+          <div class="day-number">
+            <span>D</span>
+            <span style="font-size:24px;">${dayNum}</span>
+          </div>
+          <div class="day-title">
+            <h3>${dayData.title}</h3>
+            <div class="day-subtitle">${dayData.subtitle || ''}</div>
+            ${dayDate ? `<div class="day-date-badge">${dayDate.toDateString()}</div>` : ''}
+          </div>
+          <div class="day-meta">
+            ${isToday ? '<span class="today-badge">TODAY</span>' : ''}
+            <div class="day-progress-ring">
+              <svg width="40" height="40" viewBox="0 0 40 40">
+                <circle cx="20" cy="20" r="16" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="3"/>
+                <circle cx="20" cy="20" r="16" fill="none" stroke="${ringColor}" stroke-width="3"
+                  stroke-dasharray="${circumference}" stroke-dashoffset="${dashOffset}"
+                  stroke-linecap="round"/>
+              </svg>
+              <div class="day-pct-text">${dayPct}%</div>
+            </div>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </div>
+        </div>
+        <div class="task-list" id="task-list-${dayNum}"></div>
+      `;
+
+      grid.appendChild(card);
+
+      // Render tasks
+      const taskList = card.querySelector(`#task-list-${dayNum}`);
+      Object.keys(dayData.categories || {}).forEach(cat => {
+        const catEl = document.createElement('div');
+        catEl.className = 'task-category';
+        catEl.textContent = cat;
+        taskList.appendChild(catEl);
+
+        dayData.categories[cat].forEach((task, ti) => {
+          const key = `${dayNum}_${cat}_${ti}`;
+          const isChecked = !!checkedTasks[key];
+          const taskEl = document.createElement('div');
+          taskEl.className = `task-item${isChecked ? ' checked' : ''}`;
+          taskEl.id = `task-${key}`;
+          taskEl.onclick = () => toggleTask(dayNum, cat, ti, key);
+          taskEl.innerHTML = `
+            <div class="task-checkbox">
+              <svg viewBox="0 0 12 12" fill="none" stroke="#000" stroke-width="2">
+                <polyline points="2 6 5 9 10 3"/>
+              </svg>
+            </div>
+            <div class="task-text">${task.text}</div>
+            <span class="task-priority priority-${task.priority === 'high' ? 'high' : task.priority === 'med' ? 'med' : 'low'}">${task.priority === 'high' ? 'High' : task.priority === 'med' ? 'Med' : 'Low'}</span>
+          `;
+          taskList.appendChild(taskEl);
+        });
+      });
+
+      if (dayData.notes) {
+        const notesEl = document.createElement('div');
+        notesEl.className = 'task-notes';
+        notesEl.innerHTML = `<strong>📌 Note</strong>${dayData.notes}`;
+        taskList.appendChild(notesEl);
+      }
+    });
+  });
+}
+
+function toggleDay(dayNum) {
+  const card = document.getElementById(`day-card-${dayNum}`);
+  if (openDays.has(dayNum)) {
+    openDays.delete(dayNum);
+    card.classList.remove('open');
+  } else {
+    openDays.add(dayNum);
+    card.classList.add('open');
+  }
+}
+
+function toggleTask(dayNum, cat, ti, key) {
+  if (checkedTasks[key]) {
+    delete checkedTasks[key];
+  } else {
+    checkedTasks[key] = true;
+  }
+
+  const taskEl = document.getElementById(`task-${key}`);
+  if (taskEl) taskEl.classList.toggle('checked', !!checkedTasks[key]);
+
+  // Update ring
+  const dayData = PHASES.flatMap(p => Object.keys(p.dailyTasks).map(d => ({d: parseInt(d), data: p.dailyTasks[d]}))).find(x => x.d === dayNum);
+  if (dayData) {
+    let dayTotal = 0, dayDone = 0;
+    Object.keys(dayData.data.categories || {}).forEach(c => {
+      dayData.data.categories[c].forEach((_, i) => {
+        dayTotal++;
+        if (checkedTasks[`${dayNum}_${c}_${i}`]) dayDone++;
+      });
+    });
+    const dayPct = dayTotal > 0 ? Math.round((dayDone / dayTotal) * 100) : 0;
+    const card = document.getElementById(`day-card-${dayNum}`);
+    if (card) {
+      card.classList.toggle('completed', dayDone === dayTotal && dayTotal > 0);
+      const pctEl = card.querySelector('.day-pct-text');
+      if (pctEl) pctEl.textContent = dayPct + '%';
+      const circumference = 2 * Math.PI * 16;
+      const dashOffset = circumference - (dayPct / 100) * circumference;
+      const circle = card.querySelectorAll('circle')[1];
+      if (circle) circle.setAttribute('stroke-dashoffset', dashOffset);
+    }
+  }
+
+  saveAll();
+  updateMetrics();
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  loadAll();
+  renderPhaseMarkers();
+  renderPhaseNav();
+  renderContent();
+  updateMetrics();
+
+  if (startDate) {
+    document.getElementById('timerBtns').style.display = 'none';
+    document.getElementById('timerRunningBtns').style.display = 'flex';
+    document.getElementById('statusBadge').textContent = '⬤  Active';
+    runTimer();
+
+    // Auto-open today's card
+    const today = getCurrentDay();
+    if (today) {
+      openDays.add(today);
+      const card = document.getElementById(`day-card-${today}`);
+      if (card) card.classList.add('open');
+      // Switch to today's phase
+      const todayPhase = PHASES.find(p => today >= p.days[0] && today <= p.days[1]);
+      if (todayPhase) switchPhase(todayPhase.id);
+    }
+  }
+});
+</script>
+</body>
+</html>
